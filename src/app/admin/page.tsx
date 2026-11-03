@@ -64,6 +64,51 @@ export default function Admin() {
     if (error) setMsg("Não foi possível apagar."); else await sb.storage.from("photos").remove([r.path]);
     load();
   }
+  function report() {
+    const act = rows.filter((r) => r.active);
+    const rk = (r: Row) => 1 + act.filter((x) => x.votes > r.votes).length;
+    const tie = (r: Row) => act.filter((x) => x.votes === r.votes).length > 1;
+    const ranked = [...act].sort((a, b) => b.votes - a.votes || a.number - b.number);
+    const total = tot.votes, max = ranked[0]?.votes || 1;
+    const top = ranked.filter((r) => rk(r) <= 3 && r.votes > 0);
+    const col: Record<number, string> = { 1: "#d4af37", 2: "#aeb6c2", 3: "#c27a3f" };
+    const o = location.origin;
+    const when = new Date().toLocaleString("pt-PT", { dateStyle: "long", timeStyle: "short" });
+    const pod = top.map((r) => `<div class="pod" style="border-color:${col[rk(r)]}"><div class="medal" style="background:${col[rk(r)]}">${rk(r)}.º lugar${tie(r) ? " · empate" : ""}</div><img src="${photoUrl(r.path)}"><div class="pn">Monstrinho n.º ${r.number}</div><div class="pv"><b>${r.votes}</b> ${r.votes === 1 ? "voto" : "votos"}</div></div>`).join("");
+    const lines = ranked.map((r) => `<tr><td class="c">${rk(r)}.º${tie(r) ? " <small>(emp.)</small>" : ""}</td><td class="c"><img class="th" src="${photoUrl(r.path)}"></td><td class="c">${r.number}</td><td class="c"><b>${r.votes}</b></td><td><div class="bar"><i style="width:${(100 * r.votes) / max}%"></i></div><small>${total ? Math.round((1000 * r.votes) / total) / 10 : 0}%</small></td></tr>`).join("");
+    const w = window.open("", "_blank"); if (!w) { setMsg("Permite janelas pop-up para gerar o relatório."); return; }
+    w.document.write(`<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><title>Relatório — Concurso de Monstrinhos</title><style>
+@page{size:A4;margin:12mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:#1a1214;background:#fff}
+.hd{position:relative;width:100%;aspect-ratio:1024/400;background:#0b0708 url(${o}/fundo-concurso.png) center top/100% auto no-repeat;border-radius:10px}
+.hd img{position:absolute;top:8px;left:8px;height:54px}
+.sub{background:#ff7a1a;color:#160a00;font-weight:800;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:8px;border-radius:8px;margin:10px 0 4px}
+.when{text-align:center;color:#6b5f62;margin-bottom:14px}
+.stats{display:flex;gap:10px;margin-bottom:6px}.st{flex:1;background:#150f12;color:#fff;border-radius:10px;padding:10px;text-align:center}
+.st b{display:block;font-size:22px;color:#ff9a47}.st span{font-size:11px;color:#c9bdc0}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#c2530a;border-bottom:2px solid #ff7a1a;padding-bottom:4px;margin:20px 0 12px}
+.pods{display:flex;gap:12px;flex-wrap:wrap}.pod{flex:1 1 30%;min-width:150px;border:3px solid;border-radius:12px;padding:8px;text-align:center;background:#150f12;color:#fff;break-inside:avoid}
+.medal{display:inline-block;color:#160a00;font-weight:800;border-radius:99px;padding:2px 12px;margin-bottom:6px}
+.pod img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#000;border-radius:8px}.pn{font-weight:700;margin-top:6px}.pv b{font-size:20px;color:#ff9a47}
+table{width:100%;border-collapse:collapse}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:#150f12;padding:6px}
+td{padding:5px 6px;border-bottom:1px solid #e6dcd8;vertical-align:middle}tr{break-inside:avoid}tbody tr:nth-child(even){background:#faf5f2}.c{text-align:center}
+.th{height:54px;border-radius:6px;background:#000}.bar{height:9px;background:#eadfda;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#ff7a1a}
+.note{font-size:11px;color:#6b5f62;margin-top:14px}.warn{background:#fff3e6;border-left:4px solid #ff7a1a;padding:8px 12px;margin:10px 0;border-radius:4px}
+.np{position:fixed;right:12px;bottom:12px;background:#ff7a1a;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}@media print{.np{display:none}}
+</style></head><body>
+<div class="hd"><img src="${o}/logo-junta.png" alt=""></div>
+<div class="sub">Relatório de resultados</div><div class="when">Gerado a ${when}</div>
+<div class="stats"><div class="st"><b>${tot.participations}</b><span>Votações submetidas</span></div><div class="st"><b>${tot.votes}</b><span>Votos individuais</span></div><div class="st"><b>${act.length}</b><span>Monstrinhos a concurso</span></div><div class="st"><b>${open ? "Aberta" : "Encerrada"}</b><span>Votação</span></div></div>
+<h2>Pódio</h2>${top.length ? `<div class="pods">${pod}</div>` : "<p>Ainda não há votos.</p>"}
+${top.some(tie) ? `<div class="warn"><b>Atenção:</b> há empate em posições do pódio. Não foi aplicado nenhum critério de desempate.</div>` : ""}
+<h2>Classificação completa</h2>
+<table><thead><tr><th>Pos.</th><th>Foto</th><th>N.º</th><th>Votos</th><th style="width:34%">% dos votos</th></tr></thead><tbody>${lines}</tbody></table>
+<p class="note">Cada fotografia escolhida numa votação conta como um voto. Foi permitido votar mais do que uma vez, por isso os resultados refletem o total de votos submetidos. Fotografias ocultas não entram na classificação.</p>
+<button class="np" onclick="print()">Guardar como PDF / Imprimir</button></body></html>`);
+    w.document.close();
+    w.addEventListener("load", () => setTimeout(() => w.print(), 400));
+  }
+
   function csv() {
     const rank = (r: Row) => 1 + rows.filter((x) => x.votes > r.votes).length;
     const t = "numero,posicao,votos\n" + rows.map((r) => `${r.number},${rank(r)},${r.votes}`).join("\n");
@@ -89,6 +134,7 @@ export default function Admin() {
       <div className="stat"><b className={open ? "ok" : "off"}>{open ? "Aberta" : "Encerrada"}</b><span>Votação</span></div>
     </div>
     <button className="btn" onClick={() => setVoting(!open)}>{open ? "Encerrar votação" : "Abrir votação"}</button>{" "}
+    <button className="btn" onClick={report}>Relatório (PDF)</button>{" "}
     <button className="btn alt" onClick={csv}>Exportar CSV</button>{" "}
     <button className="btn alt" onClick={() => sb.auth.signOut().then(() => setOk(false))}>Sair</button>
     <div style={{ marginTop: 12 }}><label htmlFor="c">Encerrar automaticamente em (opcional)</label>
