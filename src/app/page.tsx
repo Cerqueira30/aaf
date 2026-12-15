@@ -41,10 +41,10 @@ export default function Home() {
         <h1 className="hl">Escolhe até 3 estrelinhas favoritas</h1>
         <p className="sub">Pequenas estrelas, grandes talentos!</p>
         {open && closes && <p className="sub">A votação encerra a {new Date(closes).toLocaleString("pt-PT", { dateStyle: "long", timeStyle: "short" })}.</p>}
-        {!open && <p className="err">A votação está encerrada.</p>}
+        {!open && <p className="closed-message closed-title">A votação está encerrada.</p>}
         {err && <p className="err" role="alert">{err}</p>}
         {photos === null && <div className="grid" aria-busy="true">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="card sk" />)}</div>}
-        {photos?.length === 0 && !err && <p>Ainda não há estrelinhas publicadas. Volta mais tarde.</p>}
+        {photos?.length === 0 && !err && <p className="closed-message">Ainda não há estrelinhas publicadas. Volta mais tarde.</p>}
         <div className="grid">
           {photos?.map((p) => (
             <button key={p.id} className="card" aria-pressed={sel.includes(p.id)} onClick={() => toggle(p.id)} disabled={!open}>
