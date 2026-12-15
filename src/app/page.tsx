@@ -35,21 +35,21 @@ export default function Home() {
   const chosen = (photos ?? []).filter((p) => sel.includes(p.id));
 
   return (<>
-    <div className="hero" role="img" aria-label="AAAF JI BPC — Concurso de Monstrinhos" />
+    <div className="hero" role="img" aria-label="AAAF JI BPC — Concurso das Estrelinhas" />
     <main>
       {step === "pick" && <>
-        <h1 className="hl">Escolhe até 3 monstrinhos favoritos</h1>
-        <p className="sub">Pequenos monstros, grandes talentos!</p>
+        <h1 className="hl">Escolhe até 3 estrelinhas favoritas</h1>
+        <p className="sub">Pequenas estrelas, grandes talentos!</p>
         {open && closes && <p className="sub">A votação encerra a {new Date(closes).toLocaleString("pt-PT", { dateStyle: "long", timeStyle: "short" })}.</p>}
         {!open && <p className="err">A votação está encerrada.</p>}
         {err && <p className="err" role="alert">{err}</p>}
         {photos === null && <div className="grid" aria-busy="true">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="card sk" />)}</div>}
-        {photos?.length === 0 && !err && <p>Ainda não há monstrinhos publicados. Volta mais tarde.</p>}
+        {photos?.length === 0 && !err && <p>Ainda não há estrelinhas publicadas. Volta mais tarde.</p>}
         <div className="grid">
           {photos?.map((p) => (
             <button key={p.id} className="card" aria-pressed={sel.includes(p.id)} onClick={() => toggle(p.id)} disabled={!open}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={`Monstrinho n.º ${p.number}`} loading="lazy" />
+              <img src={p.url} alt={`Estrelinha n.º ${p.number}`} loading="lazy" />
               <span className="num" aria-hidden="true">n.º {p.number}</span>
               <span className="n">{sel.includes(p.id) ? "Escolhido" : "Escolher"}</span>
             </button>))}
@@ -62,7 +62,7 @@ export default function Home() {
 
       {step === "confirm" && <div className="panel">
         <h1>Confirma os teus votos</h1>
-        <div className="thumbs">{chosen.map((p) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={p.id} src={p.url} alt={`Monstrinho n.º ${p.number}`} />)}</div>
+        <div className="thumbs">{chosen.map((p) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={p.id} src={p.url} alt={`Estrelinha n.º ${p.number}`} />)}</div>
         <p>{chosen.map((p) => `n.º ${p.number}`).join(", ")}</p>
         {err && <p className="err" role="alert">{err}</p>}
         <button className="btn" disabled={busy} onClick={async () => { if (await call("/api/vote", { choices: sel })) setStep("done"); }}>{busy ? "A registar…" : "Confirmar votação"}</button>{" "}
@@ -70,7 +70,7 @@ export default function Home() {
       </div>}
 
       {step === "done" && <div className="panel done"><div className="okc" aria-hidden="true">✓</div><h1>Votação concluída!</h1>
-        <p>Obrigado por participares no Concurso de Monstrinhos da AAAF JI BPC.</p>
+        <p>Obrigado por participares no Concurso das Estrelinhas da AAAF JI BPC.</p>
       </div>}
     </main></>);
 }
