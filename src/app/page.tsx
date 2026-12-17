@@ -35,7 +35,7 @@ export default function Home() {
   const chosen = (photos ?? []).filter((p) => sel.includes(p.id));
 
   return (<>
-    <div className="hero" role="img" aria-label="AAAF JI BPC — Concurso das Estrelinhas" />
+    <div className="hero" role="img" aria-label="Concurso das Estrelinhas do Jardim de Infância do Bairro Padre Cruz" />
     <main>
       {step === "pick" && <>
         <h1 className="hl">Escolhe até 3 estrelinhas favoritas</h1>
@@ -70,7 +70,7 @@ export default function Home() {
       </div>}
 
       {step === "done" && <div className="panel done"><div className="okc" aria-hidden="true">✓</div><h1>Votação concluída!</h1>
-        <p>Obrigado por participares no Concurso das Estrelinhas da AAAF JI BPC.</p>
+        <p>Obrigado por participares no Concurso das Estrelinhas do Jardim de Infância do Bairro Padre Cruz.</p>
       </div>}
     </main></>);
 }
